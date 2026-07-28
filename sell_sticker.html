@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Davit Farm | Label Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&family=Sarabun:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #f5f0eb;
+    --card: #ffffff;
+    --border: #1a1a1a;
+    --accent: #8b1a1a;
+    --accent-light: #c9433a;
+    --muted: #888;
+    --text: #1a1a1a;
+    --row-alt: #faf7f4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+    border-bottom: 3px solid var(--border);
+    padding-bottom: 14px;
+  }
+  header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  header span {
+    font-size: .85rem;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 800px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 2px;
+    padding: 20px;
+  }
+  .panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .add-section { margin-top: 4px; }
+  .add-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .add-row input {
+    border: 1.5px solid #ccc;
+    border-radius: 2px;
+    padding: 9px 10px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: .9rem;
+    width: 100%;
+  }
+  .add-row input:focus { outline: none; border-color: var(--accent); }
+  .add-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    height: 40px;
+    width: 100%;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .add-btn:hover { background: var(--accent-light); }
+
+  .field-error {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .75rem;
+    color: var(--accent);
+    min-height: 1em;
+    margin-top: -2px;
+  }
+
+  .items-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .items-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 8px;
+    border-bottom: 2px solid var(--border);
+    text-align: left;
+  }
+  .items-table td {
+    padding: 9px 8px;
+    font-size: .9rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+  .items-table tr:nth-child(even) td { background: var(--row-alt); }
+  .items-table td.num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .85rem;
+    text-align: right;
+  }
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ccc;
+    font-size: 1rem;
+    padding: 0 4px;
+    transition: color .15s;
+  }
+  .del-btn:hover { color: var(--accent); }
+
+  .sticker-area { margin-top: 20px; }
+  .sticker-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; }
+
+  /* ---- Sticker (matches reference label design) ---- */
+  .sticker {
+    border: 3px solid #111;
+    border-radius: 10px;
+    width: 320px;
+    padding: 16px 18px 10px;
+    font-family: 'Sarabun', sans-serif;
+    background: white;
+  }
+  .sticker-name-th {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 1.7rem;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .sticker-name-en {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: .85rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-top: 2px;
+  }
+  .sticker-line {
+    border-top: 3px solid #111;
+    margin: 10px 0;
+  }
+  .sticker-weight-row {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 14px;
+    font-family: 'Prompt', sans-serif;
+  }
+  .sticker-weight-row .label { font-size: 1rem; font-weight: 400; }
+  .sticker-weight-row .value { font-size: 1.6rem; font-weight: 700; }
+  .sticker-footer-row {
+    margin-top: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .62rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #333;
+  }
+  .sticker-footer-row .date-label {
+    display: block;
+    font-weight: 600;
+    text-align: center;
+  }
+  .sticker-footer-row .farm-name {
+    display: block;
+    text-align: center;
+    margin-top: 3px;
+  }
+
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 20px;
+    border: 2px solid var(--border);
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .15s;
+    background: white;
+  }
+  .btn:hover { background: var(--border); color: white; }
+  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 24px 0;
+  }
+
+  @media print {
+    body { background: white; padding: 0; }
+    header, .sidebar, .actions, .panel-title, .add-section, .items-table { display: none !important; }
+    .workspace { display: block; }
+    .main-panel { border: none; padding: 0; }
+    .sticker { break-inside: avoid; page-break-inside: avoid; margin: 8mm; }
+    .sticker-grid { gap: 8mm; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Davit Farm</h1>
+  <span>Label Generator</span>
+</header>
+
+<div class="workspace">
+
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-title">เพิ่มรายการ</div>
+      <div class="add-section">
+        <div class="add-row">
+          <input type="text" id="itemName" placeholder="ชื่อรายการ (ไทย)" list="itemSuggestions">
+          <datalist id="itemSuggestions"></datalist>
+          <input type="text" id="itemNameEn" placeholder="ชื่อรายการ (อังกฤษ)">
+          <input type="number" id="weight" placeholder="น้ำหนัก (กรัม)" step="1" min="0">
+          <input type="date" id="productionDate">
+          <button class="add-btn" onclick="addItem()">+ เพิ่มรายการ</button>
+        </div>
+        <div class="field-error" id="fieldError"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="panel main-panel">
+    <div class="panel-title">รายการสินค้า</div>
+
+    <table class="items-table" id="itemsTable">
+      <thead>
+        <tr>
+          <th>รายการ</th>
+          <th>น้ำหนัก (กรัม)</th>
+          <th>วันผลิต</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody">
+        <tr><td colspan="4" class="empty-msg">ยังไม่มีรายการ — เพิ่มสินค้าจากด้านซ้าย</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sticker-area">
+      <div class="panel-title" style="margin-top:20px;">ตัวอย่างสติกเกอร์</div>
+      <div class="sticker-grid" id="stickerGrid">
+        <div class="empty-msg">สติกเกอร์จะปรากฏที่นี่</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="printStickers()">🖨️ พิมพ์ / บันทึก PDF</button>
+      <button class="btn" onclick="clearAll()">ล้างทั้งหมด</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const PRODUCTS = [
+  { name: 'สันคอสไลด์', nameEn: 'Chuck Roll Slices' },
+  { name: 'ใบบัวสไลด์', nameEn: 'Flank Slices' },
+  { name: 'น่องลายสไลด์', nameEn: 'Beef Shank Slices' },
+  { name: 'ใบพายสไลด์', nameEn: 'Oyster Blade Slices' },
+  { name: 'เสือร้องไห้สไลด์', nameEn: 'Brisket Slices' },
+  { name: 'เนื้อสันในสเต็ก', nameEn: 'Tenderloin Steak' }
+];
+
+let items = [];
+let nextId = 1;
+
+function formatDateThai(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function addItem() {
+  const nameInput = document.getElementById('itemName');
+  const nameEnInput = document.getElementById('itemNameEn');
+  const weightInput = document.getElementById('weight');
+  const dateInput = document.getElementById('productionDate');
+  const errorEl = document.getElementById('fieldError');
+
+  const itemName = nameInput.value.trim();
+  const itemNameEn = nameEnInput.value.trim();
+  const weight = parseFloat(weightInput.value);
+  const productionDate = dateInput.value;
+
+  if (!itemName) { errorEl.textContent = 'กรุณากรอกชื่อรายการ'; return; }
+  if (isNaN(weight) || weight <= 0) { errorEl.textContent = 'กรุณากรอกน้ำหนักให้ถูกต้อง'; return; }
+  errorEl.textContent = '';
+
+  // Use the typed English name if given; otherwise fall back to a match in the product list
+  const product = PRODUCTS.find(p => p.name === itemName);
+  const nameEn = itemNameEn || (product ? product.nameEn : '');
+
+  items.push({
+    id: nextId++,
+    name: itemName,
+    nameEn: nameEn,
+    weight: weight,
+    productionDate: productionDate
+  });
+
+  nameInput.value = '';
+  nameEnInput.value = '';
+  delete nameEnInput.dataset.userEdited;
+  weightInput.value = '';
+  dateInput.value = '';
+  nameInput.focus();
+
+  render();
+}
+
+// Auto-fill the English name when a known Thai product is chosen, without overwriting a manual edit
+function handleItemNameInput() {
+  const nameInput = document.getElementById('itemName');
+  const nameEnInput = document.getElementById('itemNameEn');
+  const product = PRODUCTS.find(p => p.name === nameInput.value.trim());
+  if (product && !nameEnInput.dataset.userEdited) {
+    nameEnInput.value = product.nameEn;
+  }
+}
+
+function deleteItem(id) {
+  items = items.filter(i => i.id !== id);
+  render();
+}
+
+function render() {
+  const tbody = document.getElementById('itemsBody');
+  const stickerGrid = document.getElementById('stickerGrid');
+
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">ยังไม่มีรายการ — เพิ่มสินค้าจากด้านซ้าย</td></tr>';
+    stickerGrid.innerHTML = '<div class="empty-msg">สติกเกอร์จะปรากฏที่นี่</div>';
+    return;
+  }
+
+  tbody.innerHTML = items.map(item => `
+    <tr>
+      <td>${item.name}</td>
+      <td class="num">${item.weight}</td>
+      <td class="num">${formatDateThai(item.productionDate)}</td>
+      <td><button class="del-btn" onclick="deleteItem(${item.id})">✕</button></td>
+    </tr>
+  `).join('');
+
+  stickerGrid.innerHTML = items.map(item => buildSticker(item)).join('');
+}
+
+function buildSticker(item) {
+  return `
+    <div class="sticker">
+      <div class="sticker-name-th">${item.name}</div>
+      ${item.nameEn ? `<div class="sticker-name-en">${item.nameEn}</div>` : ''}
+      <div class="sticker-line"></div>
+      <div class="sticker-weight-row">
+        <span class="value">น้ำหนัก ${item.weight} กรัม</span>
+      </div>
+      <div class="sticker-line"></div>
+      <div class="sticker-footer-row">
+        <span class="date-label">วันที่ผลิต : ${formatDateThai(item.productionDate)}</span>
+        <span class="farm-name">DAVIT FARM | PREMIUM BEEF</span>
+      </div>
+    </div>
+  `;
+}
+
+function buildProductList() {
+  const datalist = document.getElementById('itemSuggestions');
+  datalist.innerHTML = PRODUCTS.map(product =>
+    `<option value="${product.name}"></option>`
+  ).join('');
+}
+
+function printStickers() {
+  if (items.length === 0) { alert('ยังไม่มีรายการ'); return; }
+
+  // Single fixed label size, tuned to match the on-screen preview
+  const w = '58mm', h = '38mm';
+  const thPt = '11pt', enPt = '9pt', weightLabelPt = '6.5pt', weightValPt = '10pt', footerPt = '4pt';
+  const pad = '2.5mm 3mm 1.5mm', radius = '1.5mm', lineW = '1.2pt', margin = '1.5mm 0';
+  const weightGap = '2.5mm', footerGap = '1.5mm';
+
+  const win = window.open('', '_blank');
+  const stickersHtml = items.map(item => buildSticker(item)).join('');
+
+  win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;700&family=Sarabun:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        @page { size: ${w} ${h}; margin: 0; }
+        html, body { margin: 0; padding: 0; background: white; }
+        body { font-family: 'Sarabun', sans-serif; }
+        .sticker-grid { display: flex; flex-wrap: wrap; }
+        .sticker {
+          width: ${w};
+          height: ${h};
+          padding: ${pad};
+          border: 2px solid #111;
+          border-radius: ${radius};
+          background: white;
+          page-break-after: always;
+          break-after: page;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        .sticker-name-th {
+          font-family: 'Prompt', sans-serif;
+          font-weight: 700;
+          font-size: ${thPt};
+          text-align: center;
+          line-height: 1.15;
+        }
+        .sticker-name-en {
+          font-family: 'Prompt', sans-serif;
+          font-weight: 700;
+          font-size: ${enPt};
+          text-align: center;
+          text-transform: uppercase;
+          letter-spacing: .06em;
+          margin-top: .5mm;
+        }
+        .sticker-line { border-top: ${lineW} solid #111; margin: ${margin}; }
+        .sticker-weight-row {
+          display: flex;
+          justify-content: center;
+          align-items: baseline;
+          gap: ${weightGap};
+          font-family: 'Prompt', sans-serif;
+        }
+        .sticker-weight-row .label { font-size: ${weightLabelPt}; font-weight: 400; }
+        .sticker-weight-row .value { font-size: ${weightValPt}; font-weight: 700; }
+        .sticker-footer-row {
+          padding-top: ${footerGap};
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: ${footerPt};
+          letter-spacing: .04em;
+          text-transform: uppercase;
+          color: #333;
+        }
+        .sticker-footer-row .date-label { display: block; font-weight: 600; text-align: center; margin-bottom: .5mm; font-size: 8pt;}
+        .sticker-footer-row .farm-name { display: block; text-align: center; margin-top: 1mm; font-size: 7pt;}
+      </style>
+    </head>
+    <body>
+      <div class="sticker-grid">${stickersHtml}</div>
+      <script>window.onload=()=>{ setTimeout(()=>window.print(),500); }<\/script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+
+function clearAll() {
+  if (items.length && !confirm('ล้างรายการทั้งหมด?')) return;
+  items = [];
+  render();
+}
+
+document.getElementById('itemName').addEventListener('input', handleItemNameInput);
+document.getElementById('itemNameEn').addEventListener('input', function () {
+  this.dataset.userEdited = 'true';
+});
+
+buildProductList();
+render();
+</script>
+</body>
+</html>
